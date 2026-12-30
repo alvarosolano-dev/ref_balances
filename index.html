@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referencing de Estados Contables</title>
+<meta name="description" content="Control de sumas y cruces de estados contables (RT 54 FACPCE), sin centavos fantasmas. Funciona en el navegador, sin servidor.">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="barra">
+  <div class="fila1">
+    <h1>Referencing de Estados Contables</h1>
+    <span class="empresa"></span>
+    <span class="espacio"></span>
+    <div class="chips" id="chips"></div>
+  </div>
+  <nav class="pestanas">
+    <button data-tab="datos">Datos</button>
+    <button data-tab="esp">Situación patrimonial</button>
+    <button data-tab="er">Resultados</button>
+    <button data-tab="eepn">Evolución del PN</button>
+    <button data-tab="efe">Flujo de efectivo</button>
+    <button data-tab="notas">Notas</button>
+    <button data-tab="bu">Bienes de uso</button>
+    <button data-tab="gas">Gastos (art. 64)</button>
+    <button data-tab="inf">Informe</button>
+    <button data-tab="controles">Controles</button>
+    <button data-tab="comparar">Año anterior</button>
+    <button data-tab="ayuda">Ayuda</button>
+  </nav>
+</header>
+
+<main>
+  <section class="panel" id="p-datos"></section>
+  <section class="panel" id="p-esp"></section>
+  <section class="panel" id="p-er"></section>
+  <section class="panel" id="p-eepn"></section>
+  <section class="panel" id="p-efe"></section>
+  <section class="panel" id="p-notas"></section>
+  <section class="panel" id="p-bu"></section>
+  <section class="panel" id="p-gas"></section>
+  <section class="panel" id="p-inf"></section>
+  <section class="panel" id="p-controles"></section>
+  <section class="panel" id="p-comparar"></section>
+
+  <section class="panel" id="p-ayuda">
+  <div class="ayuda">
+    <h2>Ayuda</h2>
+    <p class="indice">
+      <a href="#ay-que">Qué es</a><a href="#ay-uso">Cómo se usa</a><a href="#ay-colores">Colores</a><a href="#ay-centavos">Centavos fantasmas</a>
+      <a href="#ay-relacion">Cómo se relacionan los estados</a><a href="#ay-efe">Clasificación en el flujo de efectivo</a><a href="#ay-aclarar">Diferencias aclaradas</a>
+      <a href="#ay-comparativo">Cifras comparativas</a><a href="#ay-datos">Dónde quedan los datos</a><a href="#ay-fuentes">Fuentes</a>
+    </p>
+
+    <h3 id="ay-que">Qué es un referencing</h3>
+    <p>Es el control aritmético y de coherencia de un juego de estados contables antes de firmarlo. Se vuelven a escribir las cifras del balance tal como se van a presentar y la página verifica dos cosas:</p>
+    <ul>
+      <li><b>Sumas:</b> cada total es la suma de sus renglones (rubros, líneas de una nota, columnas de un anexo, subtotales del estado de resultados).</li>
+      <li><b>Cruces:</b> un mismo dato vale lo mismo en todos los lugares donde aparece (por ejemplo, el patrimonio neto del Estado de Situación Patrimonial y el saldo al cierre del Estado de Evolución del Patrimonio Neto).</li>
+    </ul>
+    <p>Cada control es una resta que tiene que dar <b>cero</b>. Si da otra cosa, hay un error de tipeo, una suma mal hecha en el Word o un dato que no se actualizó en todos lados.</p>
+
+    <h3 id="ay-uso">Cómo se usa</h3>
+    <ol>
+      <li>En <b>Datos</b>, completá la empresa, la fecha, cuántos decimales tienen los estados y si son comparativos (el primer ejercicio no lo es).</li>
+      <li>Cargá cada estado, cada nota y cada anexo. Podés tipear o usar <b>Pegar desde Word</b>: copiás las líneas del balance y la página separa el nombre de los importes. También podés pegar una columna de Excel sobre una celda celeste y se reparte hacia abajo.</li>
+      <li>Escribí los importes como en el balance: <code>1.234,56</code>, <code>(1.234,56)</code> para negativos y <code>-.-</code> para cero.</li>
+      <li>Vinculá: cada nota con su rubro, cada rubro del ESP con su línea del Estado de Flujo de Efectivo, cada línea del EFE con su origen y el anexo de bienes de uso con su rubro.</li>
+      <li>Revisá la pestaña <b>Controles</b>. El trabajo está terminado cuando no quedan diferencias ni avisos sin aclarar.</li>
+      <li>Cada vez que cambie el balance de Word, volvé a tipear las cifras que cambiaron: el referencing solo controla lo que tiene cargado.</li>
+      <li>Guardá el archivo <code>.json</code> en la carpeta del cliente. El año que viene lo vas a necesitar para cruzar la columna comparativa.</li>
+    </ol>
+
+    <h3 id="ay-colores">Colores</h3>
+    <div class="leyenda">
+      <span><i style="background:var(--entrada)"></i>Cifra tipeada del balance</span>
+      <span><i style="background:var(--ok)"></i>Control que da cero</span>
+      <span><i style="background:var(--mal)"></i>Control con diferencia</span>
+      <span><i style="background:var(--acl)"></i>Diferencia aclarada</span>
+      <span><i style="background:var(--aviso)"></i>Importe con más decimales de los que se ven</span>
+    </div>
+    <p>Además de los controles numéricos hay <b>avisos</b>: no son diferencias de suma, sino cosas para revisar, como un rubro cuya variación no está en el flujo de efectivo o un préstamo clasificado en una actividad que no le corresponde.</p>
+
+    <h3 id="ay-centavos">Centavos fantasmas</h3>
+    <p>Un centavo fantasma es una diferencia de un centavo (o de una unidad) entre una suma que se ve en el balance y el total que se presenta. Aparece por tres motivos:</p>
+    <ol>
+      <li><b>Decimales ocultos.</b> En la planilla de trabajo una celda vale 1.234,565 pero se muestra 1.234,57. El Word copia lo que se ve; la suma de la planilla usa el valor completo. Las cifras del balance suman una cosa y el total dice otra.</li>
+      <li><b>Redondeo de cada renglón.</b> Cuando se reparten importes (por ejemplo, un gasto en costo, comercialización y administración, o una reexpresión por inflación) cada parte se redondea por separado y la suma de las partes redondeadas puede no ser el total redondeado.</li>
+      <li><b>Aritmética binaria.</b> Las planillas guardan los números en binario y algunos decimales no tienen representación exacta. Una suma larga puede dar 0,0000001 en lugar de cero, y esa basura cambia el redondeo final.</li>
+    </ol>
+    <div class="caja">
+      <b>Cómo los evita esta página.</b> Todos los importes se guardan como números enteros de centavos (o de pesos, si los estados no tienen decimales). No se usa aritmética de coma flotante, así que una resta da exactamente cero o no. Si una cifra tiene más decimales de los que se presentan, la celda se pone en amarillo y se toma el valor redondeado, que es el que va a leer el usuario del balance: ese aviso señala justamente dónde estaba el centavo fantasma.
+    </div>
+    <p><b>Qué dice la norma.</b> La RT 54 pide indicar la moneda en que están expresados los estados y permite presentarlos en un múltiplo de esa moneda, como miles o millones. También permite redondear las cifras no significativas y usar paréntesis para los importes negativos. La norma no fija cómo absorber la diferencia de redondeo en los totales. La práctica habitual es ajustar una sola partida, la de mayor importe o la menos significativa, para que cada estado sume exacto y los cruces entre estados sigan dando cero. Lo que no puede pasar es que el mismo dato figure con centavos distintos en dos lugares.</p>
+    <p>Si presentás los estados sin decimales o en miles, elegí <b>0 decimales</b> en Datos: los controles se hacen sobre los importes enteros que se presentan.</p>
+
+    <h3 id="ay-relacion">Cómo se relacionan los estados</h3>
+    <p>Los estados contables básicos son el de situación patrimonial, el de resultados, el de evolución del patrimonio neto y el de flujo de efectivo, junto con sus notas y anexos. Están articulados: varias cifras tienen que coincidir entre ellos. Estos son los cruces que hace la página.</p>
+    <table>
+      <tr><th>Dato</th><th>Dónde tiene que coincidir</th></tr>
+      <tr><td>Total del activo</td><td>Igual al total del pasivo más patrimonio neto, en las dos columnas.</td></tr>
+      <tr><td>Patrimonio neto</td><td>El ESP lo muestra en una línea con referencia al EEPN; tiene que ser igual al saldo al cierre del EEPN. En el comparativo, igual al cierre de la columna anterior.</td></tr>
+      <tr><td>Resultado del ejercicio</td><td>El último subtotal del Estado de Resultados es igual a la fila "Resultado del ejercicio" del EEPN.</td></tr>
+      <tr><td>Saldo inicial del PN</td><td>El saldo al inicio del EEPN es igual al patrimonio neto al cierre del ejercicio anterior. Si hubo modificaciones de ejercicios anteriores, se muestran aparte y dan el saldo inicial modificado.</td></tr>
+      <tr><td>Rubros del ESP</td><td>Cada total de nota es igual al rubro que explica, en las dos columnas.</td></tr>
+      <tr><td>Efectivo al cierre</td><td>Igual a los rubros del ESP que son efectivo y equivalentes. Si no coinciden con un solo rubro, la conciliación va en una nota.</td></tr>
+      <tr><td>Efectivo al inicio</td><td>Igual al efectivo al cierre del ejercicio anterior.</td></tr>
+      <tr><td>Variación del efectivo</td><td>La suma de actividades operativas, de inversión y de financiación es igual al efectivo al cierre menos el efectivo al inicio.</td></tr>
+      <tr><td>Variaciones de rubros</td><td>En el método indirecto, cada línea "aumento / disminución" es la diferencia entre el saldo actual y el anterior del rubro del ESP: los aumentos de activos restan, los de pasivos suman.</td></tr>
+      <tr><td>Resultado en el EFE</td><td>La línea de resultado del EFE es igual al resultado del ER que se tomó (antes o después del impuesto, según cómo esté armado).</td></tr>
+      <tr><td>Bienes de uso</td><td>El valor residual del anexo es igual al rubro del ESP. La amortización del ejercicio es igual a la del anexo de gastos y a la que se suma en el EFE. Las altas se comparan con las compras del EFE.</td></tr>
+      <tr><td>Anexo de gastos</td><td>Cada columna (costo, comercialización, administración) es igual a su línea del Estado de Resultados.</td></tr>
+      <tr><td>Movimientos del PN</td><td>Los aportes y las distribuciones en efectivo del EEPN (dividendos, honorarios) aparecen en las actividades de financiación del EFE.</td></tr>
+      <tr><td>Informe del auditor</td><td>Las cifras que el informe certifica (activo, pasivo, patrimonio neto, resultados positivos y negativos, resultado) son iguales a las de los estados.</td></tr>
+    </table>
+
+    <h3 id="ay-efe">Clasificación en el flujo de efectivo</h3>
+    <p>El EFE explica la variación del efectivo y sus equivalentes separando las causas en tres actividades. Lo más importante para no equivocarse con los préstamos:</p>
+    <table>
+      <tr><th>Actividad</th><th>Qué va</th></tr>
+      <tr><td><span class="etq oper">Operativas</span></td><td>Lo que hace al negocio: el resultado del ejercicio, los ajustes que no son movimiento de fondos (amortizaciones) y la variación de créditos por ventas, otros créditos operativos, deudas comerciales, laborales y fiscales. El impuesto a las ganancias va acá, salvo que se pueda vincular con una inversión o una financiación.</td></tr>
+      <tr><td><span class="etq inv">Inversión</span></td><td>Compras y ventas de bienes de uso, intangibles y propiedades de inversión. Compras y ventas de inversiones que no son equivalentes de efectivo. <b>Los préstamos que la empresa otorga a terceros y su cobro</b>: son un activo, por eso van a inversión.</td></tr>
+      <tr><td><span class="etq fin">Financiación</span></td><td>Aportes de los propietarios y distribuciones a ellos (dividendos, honorarios asignados en el EEPN). <b>Los préstamos que la empresa toma (pasivos), su obtención y su devolución.</b> Las cuotas de arrendamientos financieros.</td></tr>
+    </table>
+    <div class="caja">
+      <b>Regla práctica:</b> préstamo en el <b>pasivo</b> → financiación. Préstamo en el <b>activo</b> → inversión. Si un rubro operativo tiene adentro un préstamo (por ejemplo, "Otras cuentas por cobrar" con "Préstamos a terceros"), la variación de esa línea va a inversión y solo el resto del rubro queda en operativas.
+    </div>
+    <p>La página lo controla con la columna <b>Naturaleza</b> del ESP. Si un préstamo tomado se asigna a una línea de operativas, o un préstamo otorgado a operativas o financiación, aparece un aviso. En las notas podés marcar una línea con otra naturaleza y mandarla a otra línea del EFE: su variación se descuenta del rubro y se suma a la línea elegida. Si un rubro operativo tiene líneas cuyo nombre parece un préstamo, la página avisa aunque no las hayas marcado.</p>
+    <p>Los intereses y las diferencias de cambio pueden mostrarse por separado o dentro de las actividades operativas, según la política de la entidad. Si los estados están ajustados por inflación, la entidad puede incluir los resultados financieros y por tenencia (incluido el RECPAM) dentro de las operativas en lugar de mostrarlos aparte. La página permite agregar una sección separada si se presenta así.</p>
+    <p>Las compras que no se pagaron con efectivo (por ejemplo, un bien de uso comprado con deuda o en leasing) no son flujo de efectivo: se informan en notas. Por eso la línea "Adquisición de bienes de uso" puede no coincidir con las altas del anexo. En ese caso la diferencia es correcta y se <b>aclara</b>.</p>
+
+    <h3 id="ay-aclarar">Diferencias aclaradas</h3>
+    <p>Algunas diferencias son correctas y tienen explicación: compras de bienes de uso no pagadas en efectivo, una reclasificación entre corriente y no corriente o un redondeo decidido a propósito. Hacé clic en la celda roja (o en <b>Aclarar</b> en la pestaña Controles) y escribí el motivo. La celda pasa a gris y la explicación queda guardada con el referencing y en la exportación a CSV. No aclares una diferencia que no sepas explicar: para eso está el control.</p>
+
+    <h3 id="ay-comparativo">Cifras comparativas y ejercicio anterior</h3>
+    <p>Los estados se presentan en al menos dos columnas: la del ejercicio actual y la del anterior. Para estados intermedios, la columna comparativa del ESP es la del cierre del último ejercicio completo, y la de los demás estados es la del mismo período del ejercicio anterior. En el primer ejercicio no hay información comparativa: elegí "No" en Datos.</p>
+    <p>La columna comparativa debería coincidir con lo que se presentó el año pasado. Con ajuste por inflación eso no se cumple directamente, porque las cifras anteriores se reexpresan en moneda de cierre del ejercicio actual. En la pestaña <b>Año anterior</b> abrís el referencing del año pasado y cargás el coeficiente de reexpresión. La página multiplica cada cifra anterior por el coeficiente y la compara con la columna comparativa. También muestra el <b>coeficiente implícito</b> de cada cifra: si casi todas tienen el mismo, ese es el coeficiente. Las que se apartan son reclasificaciones, modificaciones de ejercicios anteriores o errores.</p>
+    <p>Cuando se modifica información de ejercicios anteriores (por una corrección de error o un cambio de criterio), se reexpresa el comparativo y el efecto se muestra en los saldos iniciales del EEPN y, si corresponde, del EFE. Por eso el EEPN y el EFE tienen una fila de "modificación de saldos iniciales".</p>
+
+    <h3 id="ay-datos">Dónde quedan los datos</h3>
+    <p>La página funciona entera en tu navegador: no tiene servidor ni base de datos, y nada de lo que cargás viaja por internet. El trabajo en curso se guarda solo en el almacenamiento local del navegador de esa computadora. Para archivarlo o pasarlo a otra persona, usá <b>Guardar archivo</b>, que descarga un <code>.json</code>. Si borrás los datos del navegador, se pierde lo que no hayas guardado en archivo.</p>
+    <p>Aunque el código esté publicado en GitHub, los balances de los clientes no quedan ahí. No subas al repositorio los archivos <code>.json</code> con datos de clientes.</p>
+
+    <h3 id="ay-fuentes">Fuentes</h3>
+    <p class="nota">Explicación propia basada en estas fuentes públicas. Los números de párrafo de la RT 54 son los que citan esas fuentes; ante cualquier duda, consultá el texto vigente de la norma.</p>
+    <ul class="fuentes">
+      <li>FACPCE. Resolución Técnica N° 54 (texto ordenado con RT 59 y modificatorias), Norma Unificada Argentina de Contabilidad. Texto publicado por el CPCE CABA: <a href="https://consejo.org.ar/storage/attachments/Resolucion%20Tecnica%20N%2054%20(TO%20RT%2059%20y%20modi-7TbUsld18i.pdf" target="_blank" rel="noopener">consejo.org.ar</a>.</li>
+      <li>CPCE Salta. <i>Guía de controles formales para profesionales a los estados contables preparados con la NUA (RT 54 t.o. RT 59)</i>: moneda, redondeo, paréntesis, información comparativa y modificación de ejercicios anteriores. <a href="https://www.consejosalta.org.ar/wp-content/uploads/GUIA-DE-CONTROLES.pdf" target="_blank" rel="noopener">consejosalta.org.ar</a>.</li>
+      <li>CPCE Santa Fe, Cámara II. Ficha "Redondeo" (RT 54, párrafos 53 y 54). <a href="https://www.cpcesfe2.org.ar/wp-content/uploads/2026/03/11-Redondeo.pdf" target="_blank" rel="noopener">cpcesfe2.org.ar</a>.</li>
+      <li>CPCE Santa Fe, Cámara II. Ficha "Información comparativa" (RT 54, párrafos 58 y 59). <a href="https://www.cpcesfe2.org.ar/wp-content/uploads/2026/03/10-Informacion-comparativa.pdf" target="_blank" rel="noopener">cpcesfe2.org.ar</a>.</li>
+      <li>Orieta, Mariel. <i>Presentación del estado de evolución del patrimonio neto y del estado de flujo de efectivo según la NUA (RT 54)</i>, Profesional y Empresaria (D&amp;G), julio 2023: clasificación de actividades de inversión y financiación. <a href="https://consejosalta.org.ar/wp-content/uploads/PRESENTACION-DEL-ESTADO-DE-EVOLUCION-DEL-PATRIMONIO-NETO-Y-DEL-ESTADO-DE-FLUJO-DE-EFECTIVO-SEGUN-LA-NUA-RT-FACPCE-54-.pdf" target="_blank" rel="noopener">consejosalta.org.ar</a>.</li>
+      <li>Oubiña, Gabriel H. <i>Cuestiones referidas al estado de flujos de efectivo. RT 54 (t.o. RT 59), primera parte</i>: estructura del EFE, métodos, conciliación del efectivo en notas. <a href="https://www.consejosalta.org.ar/wp-content/uploads/Cuestiones-referidas-al-estado-de-flujos-de-efectivo.-RT-54-t.-o.-RT-59-Primera-parte.pdf" target="_blank" rel="noopener">consejosalta.org.ar</a>.</li>
+      <li>Oubiña, Gabriel H. <i>Aspectos de medición y presentación del patrimonio neto. RT 54 t.o. RT 59</i>: el patrimonio neto en una línea del ESP con referencia al EEPN. <a href="https://www.consejosalta.org.ar/wp-content/uploads/Aspectos-de-medicion-y-presentacion-del-patrimonio-neto.-Resolucion-Tecnica-nA-54-t.o.-RT-59.pdf" target="_blank" rel="noopener">consejosalta.org.ar</a>.</li>
+      <li>FACPCE. Informe N° 27, Modelos de estados contables con la RT 54 (edición 2026). <a href="https://www.facpce.org.ar/wp-content/uploads/2026/12/Informe-27-Modelos-EECC-RT-54-Ed-2026-.pdf" target="_blank" rel="noopener">facpce.org.ar</a>.</li>
+      <li>FACPCE. Resolución Técnica N° 37 (modificada por RT 53), Normas de auditoría. <a href="https://sfap.facpce.org.ar/normasweb/documentos/1617.pdf" target="_blank" rel="noopener">sfap.facpce.org.ar</a>.</li>
+    </ul>
+    <p class="nota">Esta herramienta ayuda a controlar la aritmética y la coherencia de los estados. No reemplaza el juicio profesional ni los demás procedimientos de auditoría.</p>
+  </div>
+  </section>
+</main>
+
+<dialog id="dlg-pegar">
+  <h3 style="margin-top:0">Pegar desde Word</h3>
+  <p class="nota">Copiá las líneas del balance (nombre e importes) y pegalas acá. Cada línea se separa en nombre e importes; la línea que dice "Total" (o que no tiene nombre) se toma como total. Ejemplo de línea:</p>
+  <pre class="nota" id="ej-pegar" style="background:#f3f6f9;padding:6px;border-radius:4px;white-space:pre-wrap"></pre>
+  <textarea id="txt-pegar" placeholder="Pegá aquí…"></textarea>
+  <div class="acciones">
+    <select id="modo-pegar" class="s"><option value="reemplazar">Reemplazar lo que hay</option><option value="agregar">Agregar al final</option></select>
+    <span class="espacio" style="flex:1"></span>
+    <button class="sec" id="btn-pegar-no">Cancelar</button><button class="p" id="btn-pegar-ok">Cargar</button>
+  </div>
+</dialog>
+
+<script src="js/numeros.js"></script>
+<script src="js/modelo.js"></script>
+<script src="js/calculo.js"></script>
+<script src="js/ejemplo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
