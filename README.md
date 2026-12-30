@@ -17,15 +17,6 @@ RT 54 de la FACPCE.
   exportación de controles a CSV.
 - La pestaña **Ayuda** explica todo, con las fuentes.
 
-## Publicar en GitHub Pages
-
-1. Subí al repositorio todo el contenido de esta carpeta (`index.html`, `css/`, `js/`, este `README.md`, `.gitignore` y `.nojekyll`).
-2. En GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
-3. Elegí la rama (por ejemplo `main`) y la carpeta `/ (root)`. Guardá.
-4. En uno o dos minutos la página queda en `https://<tu-usuario>.github.io/<repositorio>/`.
-
-No hace falta instalar nada ni compilar: son archivos estáticos. También funciona
-abriendo `index.html` directamente en el navegador.
 
 ## Dónde quedan los datos
 
